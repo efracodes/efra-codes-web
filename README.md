@@ -21,7 +21,7 @@ Para añadir una tool, copia un bloque `<article class="tool">` y pon sus captur
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La página completa |
-| `img/` | Capturas de las tools |
+| `img/` | Capturas de las tools y la foto |
 | `fonts/` | Outfit y DM Mono, con su licencia (`OFL.txt`) |
 | `og-image.png` | Imagen al compartir el enlace |
 | `favicon-*.png` | Icono de la pestaña |
