@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preguntas · efra.codes</title>
+<meta name="description" content="Una app para Mac para crear preguntas de Jev, la IA de TypeSafe, y ver si las contesta bien.">
+<link rel="canonical" href="https://efra.codes/tools/preguntas/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://efra.codes/tools/preguntas/">
+<meta property="og:locale" content="es_PR">
+<meta property="og:title" content="Preguntas · efra.codes">
+<meta property="og:description" content="Una app para Mac para crear preguntas de Jev, la IA de TypeSafe, y ver si las contesta bien.">
+<meta property="og:image" content="https://efra.codes/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="efra.codes: Código abierto, en tiempo real">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2ece1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c1411" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="w top"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><nav><a href="/#tools">Tools</a><a href="/blog/">Blog</a><a href="/#efra">Quién soy</a><a href="/#sigueme">Sígueme</a></nav></header>
+<main>
+<article class="w page"><h1>Preguntas</h1>
+<p class="intro">Jev es una IA de TypeSafe que contesta preguntas sobre un texto. Yo quería crear esas preguntas, probarlas y tener evals para ellas, así que hice esta app.</p>
+<div class="act"><a class="btn main" target="_blank" rel="noopener" href="https://github.com/efracodes/tool-jev">Ver código</a><span class="state">Es una app para Mac.</span></div>
+<section class="step"><div><h2>Preguntas</h2><p>Pueden ser de sí o no, de opciones o de escala. Las que usan el mismo texto van en un grupo. Cuando las tengas listas, las copias como JSON y las usas en tu código.</p></div><picture class="phone"><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="/img/preguntas-questions-phone-dark.webp" width="390" height="700"><source media="(max-width:760px)" srcset="/img/preguntas-questions-phone-light.webp" width="390" height="700"><source media="(prefers-color-scheme:dark)" srcset="/img/preguntas-questions-dark.webp"><img alt="Una pregunta con tres opciones: cobros, fallas y precios" src="/img/preguntas-questions-light.webp" width="1280" height="820"></picture></section>
+<section class="step"><div><h2>Probar</h2><p>Pegas un texto y envías todas las preguntas del grupo juntas. Ahí ves qué contestó Jev y qué tan seguro está.</p></div><picture class="phone"><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="/img/preguntas-try-phone-dark.webp" width="390" height="700"><source media="(max-width:760px)" srcset="/img/preguntas-try-phone-light.webp" width="390" height="700"><source media="(prefers-color-scheme:dark)" srcset="/img/preguntas-try-dark.webp"><img alt="Las respuestas de Jev con la probabilidad de cada opción" src="/img/preguntas-try-light.webp" width="1280" height="820" loading="lazy"></picture></section>
+<section class="step"><div><h2>Evals</h2><p>Guardas casos con la respuesta que debería dar y los corres en paralelo, hasta 20 a la vez. Si cambias una pregunta, los corres de nuevo y ves si mejoró.</p></div><picture class="phone"><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="/img/preguntas-evals-phone-dark.webp" width="390" height="700"><source media="(max-width:760px)" srcset="/img/preguntas-evals-phone-light.webp" width="390" height="700"><source media="(prefers-color-scheme:dark)" srcset="/img/preguntas-dark.webp"><img alt="Preguntas: resultados de seis casos de prueba" src="/img/preguntas-light.webp" width="1280" height="820" loading="lazy"></picture></section>
+<section class="note"><h2>Cómo instalarla</h2><p>Todavía no hay descarga, hay que compilarla. Necesitas una Mac con macOS 14.5 o más nuevo, <a href="https://nodejs.org" target="_blank" rel="noopener">Node 24</a>, <a href="https://rustup.rs" target="_blank" rel="noopener">Rust</a> y una clave de <a href="https://console.typesafe.ai/" target="_blank" rel="noopener">TypeSafe</a>.</p>
+<pre><code>git clone https://github.com/efracodes/tool-jev
+cd tool-jev
+npm install
+npm run build -- --bundles app</code></pre><p>La app queda en <code>src-tauri/target/release/bundle/macos</code>.</p></section>
+<section class="note"><h2>Dónde se guardan los datos</h2><p>Todo se guarda en tu Mac, y la clave de TypeSafe va en el llavero del sistema. Lo único que sale es el texto y las preguntas que le envías a Jev.</p></section>
+<section class="note"><h2>Por qué está hecha así</h2><p><a href="/blog/curl-funciona-y-el-navegador-no/">Por qué es una app y no una página web</a></p><p><a href="/blog/hice-rollback-y-la-fila-seguia-ahi/">Por qué no usa el plugin de SQL de Tauri</a></p></section></article>
+</main>
+<footer><div><div class="w"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><a href="mailto:hola@efra.codes">hola@efra.codes</a><a target="_blank" rel="noopener" href="https://github.com/efracodes/efra-codes-web">Código de esta página</a></div></div></footer>
+</body></html>

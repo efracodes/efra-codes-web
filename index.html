@@ -18,64 +18,23 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
-<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:'Outfit';font-weight:100 900;src:url(fonts/outfit.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'DM Mono';font-weight:400;src:url(fonts/dm-mono.woff2) format('woff2');font-display:swap}
-:root{color-scheme:light dark;--red:#c83b2c;--gold:#edb333;--bg:light-dark(#f2ece1,#1c1411);--surface:light-dark(#faf7f1,#241a16);--ink:light-dark(#1c1411,#f2ece1);--muted:light-dark(#665b53,#b6aea4);--line:light-dark(#1c141129,#f2ece129);--edge:light-dark(#1c14118c,#f2ece17a);--accent:light-dark(#a92d20,#edb333);--mono:'DM Mono',ui-monospace,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;font:18px/1.6 'Outfit',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-.w{max-width:1140px;margin:auto;padding:0 clamp(20px,5vw,40px)}
-a{color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-svg{display:block}
-.word{display:flex;align-items:flex-end;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1;text-decoration:none}
-.word svg{height:36px;margin:0 2px -8px}
-.top{display:flex;justify-content:space-between;align-items:center;padding-top:24px;padding-bottom:12px}
-.top nav{display:flex;gap:8px}.top nav a{font:14px var(--mono);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 10px}.top nav a:hover{color:var(--accent)}
-.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(28px,6vw,80px);align-items:center;padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(52px,8vw,96px)}
-.hero>svg{height:clamp(210px,28vw,340px)}
-h1{margin:0;font-size:clamp(40px,7.4vw,88px);font-weight:900;letter-spacing:-.035em;line-height:.98}
-h1::after{content:"";display:block;width:96px;height:5px;background:var(--gold);margin:22px 0}
-.hero p{margin:0;max-width:46ch;font-size:clamp(17px,1.8vw,20px);color:var(--muted)}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:3px;font-size:16px;font-weight:700;text-decoration:none;border:1.5px solid var(--edge)}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-.btn.main{background:var(--gold);border-color:var(--gold);color:#1c1411}.btn.main:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.state{font:14px var(--mono);color:var(--muted)}
-.tools{background:var(--surface);border-block:1px solid var(--line);padding:clamp(48px,7vw,88px) 0}
-h2{margin:0;font-size:clamp(30px,4.2vw,48px);font-weight:900;letter-spacing:-.035em;line-height:1.05}
-.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(36px,5vw,60px)}
-.tool h3{margin:0 0 8px;font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
-.tool p{margin:0;color:var(--muted)}.tool .state{margin-top:12px;font-size:13px}
-.tool img{display:block;width:100%;height:auto;border:1px solid var(--edge);border-radius:3px}
-.about{display:grid;grid-template-columns:clamp(180px,22vw,260px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:start;padding-top:clamp(52px,7vw,96px);padding-bottom:clamp(52px,7vw,96px)}
-.about img{display:block;width:100%;height:auto;border-radius:3px}
-.about p{margin:14px 0 0;max-width:62ch;color:var(--muted)}.about .lead{font-size:clamp(21px,2.3vw,26px);line-height:1.3;font-weight:700;color:var(--ink);text-wrap:balance}
-.about h3{margin:30px 0 0;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
-.follow{border-top:1px solid var(--line);padding:clamp(40px,5vw,64px) 0}.follow .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px clamp(32px,6vw,80px);align-items:center}
-.follow p{margin:8px 0 0;color:var(--muted)}.follow .act{margin:0;gap:10px}
-footer::before{content:"";display:block;height:16px;background:conic-gradient(from 135deg at 50% 0,var(--red) 90deg,transparent 0) 50% 0/32px 16px}
-footer>div{border-top:4px solid var(--red)}footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-top:16px;padding-bottom:20px;font:14px var(--mono)}
-footer .word{font:900 26px/1 'Outfit',sans-serif}p{text-wrap:pretty}
-footer a:not(.word){min-height:44px;display:flex;align-items:center;text-underline-offset:4px;text-decoration-color:var(--accent)}
-@media(max-width:760px){.hero{grid-template-columns:1fr;gap:26px}.hero>svg{height:150px}.tool,.about,.follow .w{grid-template-columns:1fr}.about img{width:150px}.top nav{gap:0}.tool picture{order:-1}}
-@media(max-width:430px){.top nav a:last-child{display:none}.top nav a{padding:0 0 0 10px;white-space:nowrap}}
-</style></head><body>
-<header class="w top"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><nav><a href="#tools">Tools</a><a href="#efra">Quién soy</a><a href="#sigueme">Sígueme</a></nav></header>
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="w top"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><nav><a href="#tools">Tools</a><a href="/blog/">Blog</a><a href="#efra">Quién soy</a><a href="#sigueme">Sígueme</a></nav></header>
 <main>
 <section class="w hero"><svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/><g fill="var(--bg)"><circle cx="13.8" cy="31.2" r="2.1"/><circle cx="20.2" cy="31.2" r="2.1"/><polygon points="11.4,36.2 22.6,36.2 21,41 18.4,37.6 15.6,41 13,37.6"/></g></svg><div><h1>Código abierto,<br>en tiempo real.</h1>
 <p>Diseño y construyo mis propias tools, y grabo todo mientras lo hago, hasta cuando me equivoco. El código es abierto, así que puedes usarlo y cambiarlo como quieras.</p>
 <div class="act"><a class="btn main" href="#tools">Ver las tools</a><span class="state">Ya hay 2 publicadas y los videos empiezan pronto.</span></div></div></section>
 <section class="tools" id="tools"><div class="w"><h2>Tools que ya puedes usar</h2>
-<article class="tool"><div><h3>Ideas</h3><p>Te permite anotar las ideas que se te ocurren y decidir cuáles vale la pena construir. Funciona sin internet y guarda todo en tu navegador.</p>
-<div class="act"><a class="btn main" target="_blank" rel="noopener" href="https://efracodes.github.io/tool-ideas/">Abrir Ideas</a><a class="btn" target="_blank" rel="noopener" href="https://github.com/efracodes/tool-ideas">Ver código</a></div></div>
-<picture><source media="(prefers-color-scheme:dark)" srcset="img/ideas-dark.webp"><img alt="Ideas: lista de ideas con su estado y sus notas" src="img/ideas-light.webp" width="1280" height="760" loading="lazy"></picture></article>
-<article class="tool"><div><h3>Preguntas</h3><p>Te ayuda a escribir preguntas para Jev, la IA de TypeSafe, y a comprobar con tus propios casos cuántas veces acierta.</p><p class="state">Es una app para Mac y, por ahora, tienes que compilarla desde el código.</p>
-<div class="act"><a class="btn" target="_blank" rel="noopener" href="https://github.com/efracodes/tool-jev">Ver código</a></div></div>
-<picture><source media="(prefers-color-scheme:dark)" srcset="img/preguntas-dark.webp"><img alt="Preguntas: resultados de seis casos de prueba" src="img/preguntas-light.webp" width="1280" height="820" loading="lazy"></picture></article>
+<article class="tool"><div><h3><a href="/tools/ideas/">Ideas</a></h3><p>Aquí guardo las ideas que tengo para otras tools. Funciona sin internet y todo se queda en tu navegador.</p>
+<div class="act"><a class="btn main" target="_blank" rel="noopener" href="https://efracodes.github.io/tool-ideas/">Abrir Ideas</a><a class="btn" href="/tools/ideas/">Más sobre Ideas</a></div></div>
+<picture class="phone"><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="/img/ideas-phone-dark.webp" width="390" height="760"><source media="(max-width:760px)" srcset="/img/ideas-phone-light.webp" width="390" height="760"><source media="(prefers-color-scheme:dark)" srcset="/img/ideas-dark.webp"><img alt="Ideas: lista de ideas con su estado y sus notas" src="/img/ideas-light.webp" width="1280" height="760" loading="lazy"></picture></article>
+<article class="tool"><div><h3><a href="/tools/preguntas/">Preguntas</a></h3><p>La hice para crear preguntas de Jev, la IA de TypeSafe, y ver si las contesta bien.</p><p class="state">Es para Mac y todavía hay que compilarla.</p>
+<div class="act"><a class="btn" href="/tools/preguntas/">Más sobre Preguntas</a></div></div>
+<picture class="phone"><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="/img/preguntas-evals-phone-dark.webp" width="390" height="700"><source media="(max-width:760px)" srcset="/img/preguntas-evals-phone-light.webp" width="390" height="700"><source media="(prefers-color-scheme:dark)" srcset="/img/preguntas-dark.webp"><img alt="Preguntas: resultados de seis casos de prueba" src="/img/preguntas-light.webp" width="1280" height="820" loading="lazy"></picture></article>
 </div></section>
-<section class="w about" id="efra"><img src="img/efra.webp" width="720" height="1280" loading="lazy" alt="Efra, con gorra y una bandera de Puerto Rico, frente a una puerta cubierta de pegatinas">
+<section class="w about" id="efra"><img src="/img/efra.webp" width="720" height="1280" loading="lazy" alt="Efra, con gorra y una bandera de Puerto Rico, frente a una puerta cubierta de pegatinas">
 <div><h2>Soy Efra.</h2>
 <p class="lead">Empecé a crear software porque quería construir mis propias herramientas para practicar piano.</p>
 <p>Eso fue en 2004. Yo estudiaba música popular, mi instrumento era el piano, y me puse a aprender Python para poder hacerlas. Desde 2009 me dedico a desarrollar software profesionalmente.</p>
@@ -85,7 +44,7 @@ footer a:not(.word){min-height:44px;display:flex;align-items:center;text-underli
 <h3>Cuando no estoy creando software</h3>
 <p>Sigo haciendo música, trabajo con madera, corro paddle board y viajo cada vez que puedo.</p>
 <div class="act"><a class="btn" href="mailto:hola@efra.codes">Escríbeme</a></div></div></section>
-<section class="follow" id="sigueme"><div class="w"><div><h2>Sígueme</h2><p>Los videos empiezan pronto. Sígueme en la red que prefieras.</p></div><div class="act"><a class="btn" target="_blank" rel="noopener" href="https://github.com/efracodes">GitHub</a><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/@efracodes">YouTube</a><a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/efracodes/">Instagram</a><a class="btn" target="_blank" rel="noopener" href="https://www.tiktok.com/@efra.codes">TikTok</a><a class="btn" target="_blank" rel="noopener" href="https://www.twitch.tv/efracodes">Twitch</a><a class="btn" target="_blank" rel="noopener" href="https://discord.gg/8Y8AfJeh5s">Discord</a></div></div></section>
+<section class="follow" id="sigueme"><div class="w"><div><h2>Sígueme</h2><p>Los videos empiezan pronto. Sígueme en la red que prefieras.</p></div><div class="act"><a class="btn" target="_blank" rel="noopener" href="https://github.com/efracodes">GitHub</a><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/@efracodes">YouTube</a><a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/efracodes/">Instagram</a><a class="btn" target="_blank" rel="noopener" href="https://www.tiktok.com/@efra.codes">TikTok</a><a class="btn" target="_blank" rel="noopener" href="https://www.twitch.tv/efracodes">Twitch</a><a class="btn" target="_blank" rel="noopener" href="https://discord.gg/8Y8AfJeh5s">Discord</a><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/in/emunozcoreano/">LinkedIn</a></div></div></section>
 </main>
 <footer><div><div class="w"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><a href="mailto:hola@efra.codes">hola@efra.codes</a><a target="_blank" rel="noopener" href="https://github.com/efracodes/efra-codes-web">Código de esta página</a></div></div></footer>
 </body></html>
