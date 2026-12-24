@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transacciones en un pool de conexiones · efra.codes</title>
+<meta name="description" content="Para qué sirven y por qué un ROLLBACK puede no cancelar nada.">
+<link rel="canonical" href="https://efra.codes/blog/transacciones-en-un-pool-de-conexiones/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://efra.codes/blog/transacciones-en-un-pool-de-conexiones/">
+<meta property="og:locale" content="es_PR">
+<meta property="og:title" content="Transacciones en un pool de conexiones · efra.codes">
+<meta property="og:description" content="Para qué sirven y por qué un ROLLBACK puede no cancelar nada.">
+<meta property="og:image" content="https://efra.codes/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="efra.codes: Código abierto, en tiempo real">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2ece1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c1411" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="article:published_time" content="2026-12-24">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="w top"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><nav><a href="/#tools">Tools</a><a href="/blog/" aria-current="page">Blog</a><a href="/#efra">Quién soy</a><a href="/#sigueme">Sígueme</a></nav></header>
+<main>
+<article><header class="hero-post" style="--b:#edb333;--f:#1c1411"><div class="w"><div><time datetime="2026-12-24">24 de diciembre de 2026</time><h1>Transacciones en un pool de conexiones</h1><p>Para qué sirven y por qué un ROLLBACK puede no cancelar nada.</p></div><svg viewBox="0 0 420 220" aria-hidden="true"><rect x="6" y="28" width="300" height="72" rx="36" fill="#1c1411"/><rect x="6" y="120" width="300" height="72" rx="36" fill="#1c1411"/><rect x="104" y="45" width="58" height="38" rx="4" fill="#f2ece1"/><rect x="228" y="45" width="58" height="38" rx="4" fill="#c83b2c"/><rect x="34" y="137" width="58" height="38" rx="4" fill="#f2ece1"/><rect x="166" y="137" width="58" height="38" rx="4" fill="#f2ece1"/><path d="M330 62V158A42 16 0 0 0 414 158V62Z" fill="#1c1411"/><ellipse cx="372" cy="62" rx="42" ry="16" fill="#f2ece1"/><path d="M330 94A42 16 0 0 0 414 94M330 126A42 16 0 0 0 414 126" fill="none" stroke="#f2ece1" stroke-width="5"/></svg></div></header><div class="w page"><div class="post">
+<p><a href="/tools/preguntas/">Preguntas</a> guarda todo en SQLite. Cuando importas un respaldo hay que guardar los grupos, las preguntas y los casos. Son muchas instrucciones, pero para ti es una sola cosa: se importó o no se importó.</p>
+<h2>Para qué sirve una transacción</h2>
+<p>Una transacción junta varias instrucciones para que se guarden todas o ninguna. Si algo falla en el medio, o la app se cierra, la base de datos queda como estaba.</p>
+<p>Lo probé con un proceso que guarda 10 casos y se cae después del quinto:</p>
+<figure class="dia two"><div><svg viewBox="0 0 360 170" role="img" aria-label="Sin transacción quedan 5 casos guardados"><text x="180" y="22" text-anchor="middle" class="b">Sin transacción</text><rect x="24" y="44" width="24" height="34" rx="3" class="box bad"/><rect x="56" y="44" width="24" height="34" rx="3" class="box bad"/><rect x="88" y="44" width="24" height="34" rx="3" class="box bad"/><rect x="120" y="44" width="24" height="34" rx="3" class="box bad"/><rect x="152" y="44" width="24" height="34" rx="3" class="box bad"/><rect x="184" y="44" width="24" height="34" rx="3" class="box off"/><rect x="216" y="44" width="24" height="34" rx="3" class="box off"/><rect x="248" y="44" width="24" height="34" rx="3" class="box off"/><rect x="280" y="44" width="24" height="34" rx="3" class="box off"/><rect x="312" y="44" width="24" height="34" rx="3" class="box off"/><path d="M180 36V94" class="x"/><text x="180" y="114" text-anchor="middle" class="s">se cae aquí</text><text x="180" y="150" text-anchor="middle" class="b">quedan 5 de 10</text></svg><svg viewBox="0 0 360 170" role="img" aria-label="Con transacción no queda ninguno"><text x="180" y="22" text-anchor="middle" class="b">Con transacción</text><rect x="24" y="44" width="24" height="34" rx="3" class="box off"/><rect x="56" y="44" width="24" height="34" rx="3" class="box off"/><rect x="88" y="44" width="24" height="34" rx="3" class="box off"/><rect x="120" y="44" width="24" height="34" rx="3" class="box off"/><rect x="152" y="44" width="24" height="34" rx="3" class="box off"/><rect x="184" y="44" width="24" height="34" rx="3" class="box off"/><rect x="216" y="44" width="24" height="34" rx="3" class="box off"/><rect x="248" y="44" width="24" height="34" rx="3" class="box off"/><rect x="280" y="44" width="24" height="34" rx="3" class="box off"/><rect x="312" y="44" width="24" height="34" rx="3" class="box off"/><path d="M180 36V94" class="x"/><text x="180" y="114" text-anchor="middle" class="s">se cae aquí</text><text x="180" y="150" text-anchor="middle" class="b">quedan 0</text></svg></div><figcaption>Diez inserts y el proceso se cae después del quinto.</figcaption></figure>
+<p>Con 5 de 10 la app abre normal y no hay nada que te diga que faltan datos. Con 0 sabes que no se importó y lo haces otra vez.</p>
+<p>También es más rápido. Si no abres una transacción, SQLite abre una por cada instrucción y espera al disco en cada una. En mi Mac, 1,000 inserts sueltos tardaron unos 70 ms. En una sola transacción, menos de 1 ms.</p>
+<h2>Cómo se rompe</h2>
+<p>Iba a usar el plugin oficial de SQL de Tauri. Ahí cada <code>execute</code> es una llamada aparte, y uno pensaría que una transacción se hace así:</p>
+<pre><code>await db.execute("BEGIN")
+await db.execute("insert into t values (1)")
+await db.execute("insert into t values (2)")
+await db.execute("ROLLBACK")</code></pre>
+<p>Después de eso la tabla debería estar vacía. Queda una fila, y el <code>ROLLBACK</code> da este error:</p>
+<pre><code>cannot rollback - no transaction is active</code></pre>
+<h2>Una transacción vive en una conexión</h2>
+<p>Una transacción no le pertenece a la base de datos ni a tu app. Le pertenece a la conexión donde hiciste <code>BEGIN</code>. Las otras conexiones no saben que existe.</p>
+<p>El plugin usa la librería sqlx y abre un pool, que es un grupo de conexiones que se reutilizan. Por defecto son hasta 10. Cada <code>execute</code> coge una que esté libre, y no tiene que ser la misma de antes.</p>
+<figure class="dia"><div><svg viewBox="0 0 360 196" role="img" aria-label="execute pasa por el pool, que elige una de hasta diez conexiones a la base de datos"><rect x="4" y="76" width="84" height="44" rx="3" class="box "/><text x="46.0" y="103.0" text-anchor="middle" class="b ">execute</text><path d="M88 98H115" class="ln "/><path d="M113 92L122 98L113 104Z" class="hd "/><rect x="122" y="6" width="126" height="184" rx="3" class="frame"/><text x="185" y="28" text-anchor="middle" class="s">Pool</text><rect x="134" y="40" width="102" height="34" rx="3" class="box g"/><text x="185.0" y="62.0" text-anchor="middle" class="b k">conexión 1</text><rect x="134" y="82" width="102" height="34" rx="3" class="box g"/><text x="185.0" y="104.0" text-anchor="middle" class="b k">conexión 2</text><text x="185" y="136" text-anchor="middle" class="b">…</text><rect x="134" y="148" width="102" height="34" rx="3" class="box off"/><text x="185.0" y="170.0" text-anchor="middle" class="b ">conexión 10</text><path d="M248 98H277" class="ln "/><path d="M275 92L284 98L275 104Z" class="hd "/><rect x="284" y="76" width="72" height="44" rx="3" class="box "/><text x="320.0" y="103.0" text-anchor="middle" class="b ">SQLite</text></svg></div><figcaption>El pool reparte las instrucciones entre las conexiones que estén libres.</figcaption></figure>
+<p>Le puse un número a cada conexión para ver cuál usaba:</p>
+<figure class="dia"><div><svg viewBox="0 0 360 290" role="img" aria-label="BEGIN va a la conexión 2, insert 1 a la 1 y se guarda, insert 2 a la 2, ROLLBACK a la 1 y da error"><path d="M100 44V284M262 44V284" class="life"/><rect x="32" y="4" width="136" height="36" rx="3" class="box "/><text x="100.0" y="27.0" text-anchor="middle" class="b ">conexión 1</text><rect x="194" y="4" width="136" height="36" rx="3" class="box "/><text x="262.0" y="27.0" text-anchor="middle" class="b ">conexión 2</text><path d="M342 60V284" class="tx"/><text x="12" y="84" text-anchor="middle" class="s">1</text><rect x="194" y="60" width="136" height="42" rx="3" class="box g"/><text x="262.0" y="78.0" text-anchor="middle" class="b k">BEGIN</text><text x="262.0" y="96.0" text-anchor="middle" class="s k">abre transacción</text><text x="12" y="140" text-anchor="middle" class="s">2</text><rect x="32" y="116" width="136" height="42" rx="3" class="box "/><text x="100.0" y="134.0" text-anchor="middle" class="b ">insert 1</text><text x="100.0" y="152.0" text-anchor="middle" class="s ">se guarda ya</text><text x="12" y="196" text-anchor="middle" class="s">3</text><rect x="194" y="172" width="136" height="42" rx="3" class="box g"/><text x="262.0" y="190.0" text-anchor="middle" class="b k">insert 2</text><text x="262.0" y="208.0" text-anchor="middle" class="s k">pendiente</text><text x="12" y="252" text-anchor="middle" class="s">4</text><rect x="32" y="228" width="136" height="42" rx="3" class="box bad"/><text x="100.0" y="246.0" text-anchor="middle" class="b w">ROLLBACK</text><text x="100.0" y="264.0" text-anchor="middle" class="s w">error</text></svg></div><figcaption>De arriba a abajo, en el orden en que se mandan. La transacción (la barra amarilla) está en la conexión 2 y no se cierra.</figcaption></figure>
+<p>La fila 1 se guardó porque en SQLite, si no hay una transacción abierta en esa conexión, cada instrucción se guarda sola. Y la conexión 2 se quedó con una transacción abierta que nadie cerró.</p>
+<h2>Código para reproducirlo</h2>
+<p>Esto es Rust con sqlx 0.9 y el mismo pool que abre el plugin. Lo corrí 20 veces y falló las 20, sin nada más usando la base de datos.</p>
+<pre><code>use sqlx::{Executor, Row, SqlitePool};
+
+#[tokio::main]
+async fn main() -> Result&lt;(), sqlx::Error&gt; {
+    let url = "sqlite:prueba.db?mode=rwc";
+    let pool = SqlitePool::connect(url).await?;
+    pool.execute("drop table if exists t").await?;
+    pool.execute("create table t (n)").await?;
+
+    for sql in ["BEGIN", "insert into t values (1)",
+                "insert into t values (2)", "ROLLBACK"] {
+        println!("{sql}: {:?}", pool.execute(sql).await.err());
+    }
+    pool.close().await;
+
+    let pool = SqlitePool::connect(url).await?;
+    let filas: i64 = pool
+        .fetch_one("select count(*) from t").await?.get(0);
+    println!("filas: {filas}"); // 1
+    Ok(())
+}</code></pre>
+<h2>Cómo se hace en sqlx</h2>
+<p>El pool no está mal. Con Postgres, por ejemplo, abrir una conexión cuesta, y el pool te ahorra eso. El problema es mandar <code>BEGIN</code> suelto por un pool. En sqlx se hace con <code>begin()</code>, que aparta una conexión hasta que termines:</p>
+<pre><code>let mut tx = pool.begin().await?;
+tx.execute("insert into t values (1)").await?;
+tx.execute("insert into t values (2)").await?;
+tx.rollback().await?; // 0 filas</code></pre>
+<figure class="dia"><div><svg viewBox="0 0 360 290" role="img" aria-label="begin, los dos insert y rollback van por la conexión 1, y quedan cero filas"><path d="M100 44V284M262 44V284" class="life"/><rect x="32" y="4" width="136" height="36" rx="3" class="box "/><text x="100.0" y="27.0" text-anchor="middle" class="b ">conexión 1</text><rect x="194" y="4" width="136" height="36" rx="3" class="box "/><text x="262.0" y="27.0" text-anchor="middle" class="b ">conexión 2</text><path d="M178 60V270" class="tx"/><text x="262" y="166" text-anchor="middle" class="s bgd">libre</text><text x="12" y="84" text-anchor="middle" class="s">1</text><rect x="32" y="60" width="136" height="42" rx="3" class="box g"/><text x="100.0" y="78.0" text-anchor="middle" class="b k">begin()</text><text x="100.0" y="96.0" text-anchor="middle" class="s k">abre transacción</text><text x="12" y="140" text-anchor="middle" class="s">2</text><rect x="32" y="116" width="136" height="42" rx="3" class="box g"/><text x="100.0" y="134.0" text-anchor="middle" class="b k">insert 1</text><text x="100.0" y="152.0" text-anchor="middle" class="s k">pendiente</text><text x="12" y="196" text-anchor="middle" class="s">3</text><rect x="32" y="172" width="136" height="42" rx="3" class="box g"/><text x="100.0" y="190.0" text-anchor="middle" class="b k">insert 2</text><text x="100.0" y="208.0" text-anchor="middle" class="s k">pendiente</text><text x="12" y="252" text-anchor="middle" class="s">4</text><rect x="32" y="228" width="136" height="42" rx="3" class="box g"/><text x="100.0" y="246.0" text-anchor="middle" class="b k">rollback()</text><text x="100.0" y="264.0" text-anchor="middle" class="s k">0 filas</text></svg></div><figcaption>Con begin() todo va por la misma conexión, y el rollback cierra la transacción que tocaba.</figcaption></figure>
+<p>Pero eso es en Rust. Desde JavaScript el plugin solo te da <code>execute</code> y <code>select</code>.</p>
+<p>Puedes mandar todo en un solo <code>execute</code>, con <code>BEGIN; ...; COMMIT</code>, y va por la misma conexión. Funciona mientras nada falle. Si un insert falla, el <code>COMMIT</code> no se ejecuta, nadie hace <code>ROLLBACK</code> y esa conexión vuelve al pool con la transacción abierta. Lo probé, y el próximo <code>BEGIN</code> que cae en ella da error:</p>
+<pre><code>cannot start a transaction within a transaction</code></pre>
+<p>Esto <a href="https://github.com/tauri-apps/plugins-workspace/issues/886" target="_blank" rel="noopener">ya está reportado</a> en el plugin.</p>
+<h2>Cómo quedó en Preguntas</h2>
+<p>No usé el plugin. La app tiene una sola conexión, y la pantalla manda todas las instrucciones juntas en una llamada:</p>
+<pre><code>pub fn batch(db: &amp;mut Connection, statements: Vec&lt;(String, Vec&lt;Json&gt;)&gt;)
+    -> Result&lt;()&gt; {
+    let transaction = db.transaction()?;
+    for (sql, args) in statements {
+        transaction.execute(&amp;sql, params(args))?;
+    }
+    transaction.commit()
+}</code></pre>
+<figure class="dia"><div><svg viewBox="0 0 360 150" role="img" aria-label="La ventana manda la lista completa a Rust, que usa una sola conexión a SQLite"><rect x="4" y="22" width="104" height="106" rx="3" class="box"/><text x="56" y="46" text-anchor="middle" class="b">Ventana</text><text x="56" y="74" text-anchor="middle" class="m">insert 1</text><text x="56" y="94" text-anchor="middle" class="m">insert 2</text><text x="56" y="114" text-anchor="middle" class="m">insert 3</text><path d="M108 75H135" class="ln "/><path d="M133 69L142 75L133 81Z" class="hd "/><rect x="142" y="42" width="92" height="66" rx="3" class="box g"/><text x="188.0" y="72.0" text-anchor="middle" class="b k">Rust</text><text x="188.0" y="90.0" text-anchor="middle" class="s k">transacción</text><path d="M234 75H261" class="ln "/><path d="M259 69L268 75L259 81Z" class="hd "/><rect x="268" y="42" width="88" height="66" rx="3" class="box "/><text x="312.0" y="72.0" text-anchor="middle" class="b ">SQLite</text><text x="312.0" y="90.0" text-anchor="middle" class="s ">1 conexión</text></svg></div><figcaption>Una sola llamada con todo. Rust abre la transacción, corre la lista y la cierra.</figcaption></figure>
+<p>Si una falla, la función sale antes del <code>commit</code> y no se guarda nada. No hay que escribir el <code>ROLLBACK</code>, porque en rusqlite una transacción que no llega al <code>commit</code> <a href="https://docs.rs/rusqlite/0.37.0/rusqlite/struct.Transaction.html" target="_blank" rel="noopener">se cancela sola</a>.</p>
+<p>Las mando juntas porque tener una sola conexión no basta. Si fueran llamadas separadas, otra parte de la app podría escribir entre tu <code>BEGIN</code> y tu <code>COMMIT</code>, y ese cambio entraría en tu transacción.</p>
+<p>Lo malo de una sola conexión es que todo espera su turno. Para una app que usa una sola persona no importa, y SQLite de todas formas <a href="https://www.sqlite.org/isolation.html" target="_blank" rel="noopener">solo deja escribir a uno a la vez</a>. En un servidor con mucha gente sí usaría un pool, con <code>begin()</code>.</p>
+<p><a href="https://github.com/efracodes/tool-jev/blob/main/src-tauri/src/db.rs" target="_blank" rel="noopener">El código completo está en GitHub</a>, con sus pruebas.</p>
+</div></div></article>
+</main>
+<footer><div><div class="w"><a class="word" href="/" aria-label="efra.codes">efra<svg viewBox="7 11 21.5 43" aria-hidden="true"><polygon points="8,26 11,12 17,24" fill="#c83b2c"/><polygon points="26,26 23,12 17,24" fill="#edb333"/><polygon points="16,40.5 27.5,53 22.5,38.5" fill="#c83b2c"/><circle cx="17" cy="34" r="9" fill="var(--ink)"/></svg>codes</a><a href="mailto:hola@efra.codes">hola@efra.codes</a><a target="_blank" rel="noopener" href="https://github.com/efracodes/efra-codes-web">Código de esta página</a></div></div></footer>
+</body></html>
