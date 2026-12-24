@@ -16,7 +16,7 @@ Son páginas de HTML y CSS, sin JavaScript, sin dependencias y sin nada que comp
 
 Para añadir una tool, copia un bloque `<article class="tool">` en el inicio, haz su página en `tools/` y pon sus capturas, clara y oscura, de escritorio y de teléfono, en `img/`.
 
-Para añadir un artículo, copia una carpeta de `blog/` y enlázala en `blog/index.html`. El menú y el pie se repiten en cada página: si cambias uno, cámbialo en todas.
+Para añadir un artículo, copia una carpeta de `blog/` y enlázala en `blog/index.html`. El menú y el pie se repiten en cada página, y el pie enlaza las tools y los artículos: si cambias uno, cámbialo en todas.
 
 ## Archivos
 
